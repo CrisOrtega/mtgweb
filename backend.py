@@ -129,7 +129,7 @@ def filter_cards(
     filtered = []
 
     selected_sets = set(sets) if sets else None
-    selected_rarities = set(r.lower() for r in rarities) if rarities else None
+    selected_rarities = set(r.lower() for r in rarities) if rarities and "all" not in [r.lower() for r in rarities] else None
 
     wants_colorless = False
     selected_color_letters = set()
@@ -335,7 +335,10 @@ def check_deck_legality(
             })
             continue
 
+        is_basic = key in basic_lands
         legal_set_matches = [m for m in matches if m["setCode"] in legal_sets_set]
+        if is_basic and not legal_set_matches:
+            legal_set_matches = matches
 
         if not legal_set_matches:
             deck_is_legal = False
@@ -352,7 +355,11 @@ def check_deck_legality(
             })
             continue
 
-        rarity_matching = [m for m in legal_set_matches if m["rarity"].lower() in allowed_rarities_lower]
+        allowed_rarities_lower = [r.lower() for r in allowed_rarities]
+        if is_basic or "all" in allowed_rarities_lower or not allowed_rarities_lower:
+            rarity_matching = legal_set_matches
+        else:
+            rarity_matching = [m for m in legal_set_matches if m["rarity"].lower() in allowed_rarities_lower]
         if not rarity_matching:
             deck_is_legal = False
             actual_rarities = ", ".join(sorted(set(m["rarity"].capitalize() for m in legal_set_matches)))

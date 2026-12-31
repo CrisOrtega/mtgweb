@@ -2,6 +2,7 @@ import os
 import streamlit as st
 from PIL import Image
 import backend
+from src.config.formats import FORMATS
 
 st.set_page_config(
     page_title="MTG Set Explorer & Deck Checker",
@@ -15,8 +16,57 @@ def get_cached_data():
 
 cards_list, sets_dict = get_cached_data()
 
+all_set_codes = sorted(list(sets_dict.keys()))
+set_options = {code: f"{code} - {sets_dict[code]}" for code in all_set_codes}
+all_rarities = ["common", "uncommon", "rare", "mythic"]
+
 st.title("🪄 Magic: The Gathering Set Explorer & Deck Checker")
 st.markdown("Explore MTG sets from Ravnica blocks and surrounding expansions, inspect card details and oracle text, and validate deck legality with custom rules (e.g., Peasant, Pauper, Block constructed).")
+
+def update_format_state():
+    selected_fmt = st.session_state.get("global_format", "All Cards")
+    fmt_data = FORMATS.get(selected_fmt, FORMATS["All Cards"])
+    
+    if fmt_data["sets"] is None:
+        st.session_state["nav_set_codes"] = []
+        st.session_state["checker_set_codes"] = all_set_codes
+    else:
+        st.session_state["nav_set_codes"] = list(fmt_data["sets"])
+        st.session_state["checker_set_codes"] = list(fmt_data["sets"])
+        
+    if fmt_data["rarities"] is None or "all" in fmt_data["rarities"]:
+        st.session_state["nav_rarities"] = []
+        st.session_state["checker_rarities"] = list(all_rarities)
+    else:
+        st.session_state["nav_rarities"] = list(fmt_data["rarities"])
+        st.session_state["checker_rarities"] = list(fmt_data["rarities"])
+
+if "global_format" not in st.session_state:
+    st.session_state["global_format"] = "All Cards"
+    update_format_state()
+
+col_fmt1, col_fmt2 = st.columns([1, 2])
+with col_fmt1:
+    selected_fmt_name = st.selectbox(
+        "🏆 Active Format Selector",
+        options=list(FORMATS.keys()),
+        key="global_format",
+        on_change=update_format_state,
+        help="Select a format to automatically configure allowed sets and rarities across all tabs."
+    )
+
+with col_fmt2:
+    active_fmt = FORMATS[selected_fmt_name]
+    sets_display = ", ".join(active_fmt["sets"]) if active_fmt["sets"] else "All Sets (Unfiltered)"
+    if active_fmt["rarities"] is None:
+        rarities_display = "All Rarities (Unfiltered)"
+    elif "all" in active_fmt["rarities"]:
+        rarities_display = "All Rarities in Set"
+    else:
+        rarities_display = ", ".join([r.capitalize() for r in active_fmt["rarities"]])
+    st.info(f"**Format Constraints:**\n• **Allowed Sets:** `{sets_display}`\n• **Allowed Rarities:** `{rarities_display}`")
+
+st.divider()
 
 tab_navigator, tab_checker = st.tabs(["📚 Card Navigator", "⚔️ Deck Checker"])
 
@@ -27,21 +77,18 @@ with tab_navigator:
     
     unique_only = st.sidebar.checkbox("Show unique cards only (group printings)", value=False)
     
-    all_set_codes = sorted(list(sets_dict.keys()))
-    set_options = {code: f"{code} - {sets_dict[code]}" for code in all_set_codes}
     selected_set_codes = st.sidebar.multiselect(
         "Select Sets",
         options=all_set_codes,
         format_func=lambda x: set_options[x],
-        default=[]
+        key="nav_set_codes"
     )
     
-    rarity_options = ["common", "uncommon", "rare", "mythic"]
     selected_rarities = st.sidebar.multiselect(
         "Rarity",
-        options=rarity_options,
+        options=all_rarities,
         format_func=lambda x: x.capitalize(),
-        default=[]
+        key="nav_rarities"
     )
     
     color_options = ["W", "U", "B", "R", "G", "Colorless"]
@@ -145,19 +192,18 @@ with tab_checker:
         
         deck_text = st.text_area("Decklist Text", value=sample_deck, height=300, help="Format: <quantity> <card name>. Sideboard separated by // Sideboard or similar.")
         
-        default_sets = all_set_codes
         legal_sets_selected = st.multiselect(
             "Legal Sets",
             options=all_set_codes,
             format_func=lambda x: set_options[x],
-            default=default_sets
+            key="checker_set_codes"
         )
         
         allowed_rarities_selected = st.multiselect(
             "Allowed Rarities",
-            options=["common", "uncommon", "rare", "mythic"],
+            options=all_rarities,
             format_func=lambda x: x.capitalize(),
-            default=["common", "uncommon"]
+            key="checker_rarities"
         )
         
         enable_max_uncommons = st.checkbox("Limit total uncommons?", value=False)
