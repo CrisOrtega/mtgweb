@@ -106,7 +106,7 @@ with tab_navigator:
                     image_path = backend.get_card_image(scryfall_id) if scryfall_id else None
                     
                     if image_path and os.path.exists(image_path):
-                        st.image(image_path, use_column_width=True)
+                        st.image(image_path, width="stretch")
                     else:
                         st.markdown(f"🖼️ *Image unavailable*")
                         
