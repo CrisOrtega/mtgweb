@@ -6,7 +6,7 @@ from src.config.formats import FORMATS
 
 st.set_page_config(
     page_title="MTG Set Explorer & Deck Checker",
-    page_icon="🪄",
+    page_icon="resources/fallen_community_icon.png",
     layout="wide"
 )
 
@@ -20,7 +20,15 @@ all_set_codes = sorted(list(sets_dict.keys()))
 set_options = {code: f"{code} - {sets_dict[code]}" for code in all_set_codes}
 all_rarities = ["common", "uncommon", "rare", "mythic"]
 
-st.title("🪄 Magic: The Gathering Set Explorer & Deck Checker")
+# Title Area with Logo and Icon
+col_icon, col_title, col_logo = st.columns([0.4, 3.6, 1])
+with col_icon:
+    if os.path.exists("resources/fallen_community_icon.png"):
+        st.image("resources/fallen_community_icon.png", width=60)
+with col_title:
+    st.title("Magic: The Gathering Set Explorer & Deck Checker")
+with col_logo:
+    st.image("resources/fallen_community.png", width=150)
 st.markdown("Explore MTG sets from Ravnica blocks and surrounding expansions, inspect card details and oracle text, and validate deck legality with custom rules (e.g., Peasant, Pauper, Block constructed).")
 
 def update_format_state():
