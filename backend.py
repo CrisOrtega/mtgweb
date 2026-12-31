@@ -48,6 +48,20 @@ def load_all_sets():
             side = c.get("side")
             scryfall_id = c.get("identifiers", {}).get("scryfallId")
 
+            foreign_data = c.get("foreignData", [])
+            all_names = {name}
+            all_texts = {c.get("text", "")}
+            all_types = {c.get("type", "")}
+            if c.get("faceName"):
+                all_names.add(c.get("faceName"))
+            for fd in foreign_data:
+                if fd.get("name"):
+                    all_names.add(fd.get("name"))
+                if fd.get("text"):
+                    all_texts.add(fd.get("text"))
+                if fd.get("type"):
+                    all_types.add(fd.get("type"))
+
             if layout == "split" and side:
                 key = (code, name, scryfall_id)
                 if key not in split_map:
@@ -67,7 +81,10 @@ def load_all_sets():
                     "rarity": c.get("rarity", "common").lower(),
                     "scryfallId": scryfall_id,
                     "number": c.get("number", ""),
-                    "layout": layout
+                    "layout": layout,
+                    "search_names": [n.lower() for n in all_names],
+                    "search_texts": [t.lower() for t in all_texts if t],
+                    "search_types": [tp.lower() for tp in all_types if tp],
                 })
 
         for (code, name, scryfall_id), faces in split_map.items():
@@ -85,6 +102,20 @@ def load_all_sets():
             texts = [f.get("text", "") for f in faces if f.get("text")]
             combined_text = "\n//\n".join(texts)
 
+            split_names = {name}
+            split_texts = {combined_text}
+            split_types = {combined_type}
+            if f_a.get("faceName"):
+                split_names.add(f_a.get("faceName"))
+            for f in faces:
+                for fd in f.get("foreignData", []):
+                    if fd.get("name"):
+                        split_names.add(fd.get("name"))
+                    if fd.get("text"):
+                        split_texts.add(fd.get("text"))
+                    if fd.get("type"):
+                        split_types.add(fd.get("type"))
+
             cards.append({
                 "name": name,
                 "faceName": f_a.get("faceName"),
@@ -98,7 +129,10 @@ def load_all_sets():
                 "rarity": f_a.get("rarity", "common").lower(),
                 "scryfallId": scryfall_id,
                 "number": f_a.get("number", ""),
-                "layout": "split"
+                "layout": "split",
+                "search_names": [n.lower() for n in split_names],
+                "search_texts": [t.lower() for t in split_texts if t],
+                "search_types": [tp.lower() for tp in split_types if tp],
             })
 
     return cards, sets_dict
@@ -158,12 +192,31 @@ def filter_cards(
         if not (min_mv <= mv <= max_mv):
             continue
 
-        if type_query and type_query not in c["type"].lower():
-            continue
+        if type_query:
+            type_match = False
+            # Check against original type and all foreign types
+            for tp in c.get("search_types", [c["type"].lower()]):
+                if type_query in tp:
+                    type_match = True
+                    break
+            if not type_match:
+                continue
 
         if query:
-            n_match = query in c["name"].lower()
-            t_match = query in c["text"].lower()
+            n_match = False
+            # Check against all foreign names
+            for name_val in c.get("search_names", [c["name"].lower()]):
+                if query in name_val:
+                    n_match = True
+                    break
+            
+            t_match = False
+            # Check against all foreign texts
+            for text_val in c.get("search_texts", [c["text"].lower()]):
+                if query in text_val:
+                    t_match = True
+                    break
+            
             if not (n_match or t_match):
                 continue
 
