@@ -1,0 +1,37 @@
+
+# Entornos virtuales
+.venv/
+venv/
+env/
+
+# Credenciales y variables de entorno
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Distribuciones y paquetes
+build/
+dist/
+*.egg-info/
+
+# Tests y cobertura
+.pytest_cache/
+.coverage
+htmlcov/
+
+# IDE
+.vscode/
+.idea/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+Desktop.ini
