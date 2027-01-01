@@ -3,6 +3,7 @@ import streamlit as st
 from PIL import Image
 import backend
 from src.config.formats import FORMATS
+import content_manager
 
 st.set_page_config(
     page_title="MTG Set Explorer & Deck Checker",
@@ -76,7 +77,23 @@ with col_fmt2:
 
 st.divider()
 
-tab_navigator, tab_checker = st.tabs(["📚 Card Navigator", "⚔️ Deck Checker"])
+# Language selector in sidebar
+st.sidebar.header("🌐 Language / Idioma")
+app_lang = st.sidebar.selectbox(
+    "Select Language",
+    options=["es", "en"],
+    format_func=lambda x: "Español 🇪🇸" if x == "es" else "English 🇬🇧",
+    key="app_lang"
+)
+
+tab_know, tab_navigator, tab_checker = st.tabs(["📖 Know the Format", "📚 Card Navigator", "⚔️ Deck Checker"])
+
+with tab_know:
+    st.header("📖 Know the Format")
+    current_fmt = st.session_state.get("global_format", "All Cards")
+    current_lang = st.session_state.get("app_lang", "es")
+    markdown_content = content_manager.load_format_content(current_fmt, current_lang)
+    st.markdown(markdown_content, unsafe_allow_html=True)
 
 with tab_navigator:
     st.header("Card Navigator")
