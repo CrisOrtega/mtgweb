@@ -6,10 +6,47 @@ from src.config.formats import FORMATS
 import content_manager
 
 st.set_page_config(
-    page_title="MTG Set Explorer & Deck Checker",
+    page_title="The Fallen Community: Set Explorer & Deck Checker",
     page_icon="resources/fallen_community_icon.png",
     layout="wide"
 )
+
+# Custom CSS for Narrower Sidebar & Prominent Main Tabs
+st.markdown("""
+<style>
+    /* Make sidebar narrower to give more space to main content */
+    [data-testid="stSidebar"] {
+        min-width: 270px !important;
+        max-width: 280px !important;
+    }
+    
+    /* Prominent Main Navigation Tabs */
+    [data-testid="stTabs"] [data-baseweb="tab-list"] {
+        gap: 10px;
+        padding-bottom: 6px;
+        margin-bottom: 20px;
+    }
+
+    [data-testid="stTabs"] button[data-baseweb="tab"] {
+        font-size: 1.15rem !important;
+        font-weight: 600 !important;
+        padding: 10px 22px !important;
+        border-radius: 8px 8px 0px 0px !important;
+        background-color: #f0f2f6 !important;
+        color: #31333F !important;
+        border: 1px solid #d6d8db !important;
+        border-bottom: none !important;
+        box-shadow: 0px 1px 2px rgba(0, 0, 0, 0.05);
+    }
+
+    [data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="true"] {
+        background-color: #0e1117 !important;
+        color: #ffffff !important;
+        border-color: #0e1117 !important;
+        box-shadow: 0px 3px 6px rgba(0, 0, 0, 0.15) !important;
+    }
+</style>
+""", unsafe_allow_html=True)
 
 @st.cache_data
 def get_cached_data():
@@ -21,20 +58,20 @@ all_set_codes = sorted(list(sets_dict.keys()))
 set_options = {code: f"{code} - {sets_dict[code]}" for code in all_set_codes}
 all_rarities = ["common", "uncommon", "rare", "mythic"]
 
-# Title Area with Logo and Icon
+# Shared Application Header
 col_icon, col_title, col_logo = st.columns([0.4, 3.6, 1])
 with col_icon:
     if os.path.exists("resources/fallen_community_icon.png"):
         st.image("resources/fallen_community_icon.png", width=60)
 with col_title:
-    st.title("Magic: The Gathering Set Explorer & Deck Checker")
+    st.title("The Fallen Community: Set Explorer & Deck Checker")
 with col_logo:
     st.image("resources/fallen_community.png", width=150)
 st.markdown("Explore MTG sets from Ravnica blocks and surrounding expansions, inspect card details and oracle text, and validate deck legality with custom rules (e.g., Peasant, Pauper, Block constructed).")
 
 def update_format_state():
-    selected_fmt = st.session_state.get("global_format", "All Cards")
-    fmt_data = FORMATS.get(selected_fmt, FORMATS["All Cards"])
+    selected_fmt = st.session_state.get("global_format", "General")
+    fmt_data = FORMATS.get(selected_fmt, FORMATS["General"])
     
     if fmt_data["sets"] is None:
         st.session_state["nav_set_codes"] = []
@@ -51,29 +88,18 @@ def update_format_state():
         st.session_state["checker_rarities"] = list(fmt_data["rarities"])
 
 if "global_format" not in st.session_state:
-    st.session_state["global_format"] = "All Cards"
+    st.session_state["global_format"] = "General"
     update_format_state()
 
-col_fmt1, col_fmt2 = st.columns([1, 2])
+col_fmt1, _ = st.columns([1, 1])
 with col_fmt1:
     selected_fmt_name = st.selectbox(
-        "🏆 Active Format Selector",
+        "Select a format",
         options=list(FORMATS.keys()),
         key="global_format",
         on_change=update_format_state,
         help="Select a format to automatically configure allowed sets and rarities across all tabs."
     )
-
-with col_fmt2:
-    active_fmt = FORMATS[selected_fmt_name]
-    sets_display = ", ".join(active_fmt["sets"]) if active_fmt["sets"] else "All Sets (Unfiltered)"
-    if active_fmt["rarities"] is None:
-        rarities_display = "All Rarities (Unfiltered)"
-    elif "all" in active_fmt["rarities"]:
-        rarities_display = "All Rarities in Set"
-    else:
-        rarities_display = ", ".join([r.capitalize() for r in active_fmt["rarities"]])
-    st.info(f"**Format Constraints:**\n• **Allowed Sets:** `{sets_display}`\n• **Allowed Rarities:** `{rarities_display}`")
 
 st.divider()
 
@@ -90,7 +116,7 @@ tab_know, tab_navigator, tab_checker = st.tabs(["📖 Know the Format", "📚 Ca
 
 with tab_know:
     st.header("📖 Know the Format")
-    current_fmt = st.session_state.get("global_format", "All Cards")
+    current_fmt = st.session_state.get("global_format", "General")
     current_lang = st.session_state.get("app_lang", "es")
     markdown_content = content_manager.load_format_content(current_fmt, current_lang)
     st.markdown(markdown_content, unsafe_allow_html=True)

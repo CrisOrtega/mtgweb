@@ -1,6 +1,6 @@
 FORMATS = {
-    "All Cards": {
-        "name": "All Cards",
+    "General": {
+        "name": "General",
         "sets": None,
         "rarities": None,
     },

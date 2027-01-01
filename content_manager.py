@@ -7,7 +7,7 @@ CONTENT_DIR = "content"
 DEFAULT_LANG = "es"
 
 def format_name_to_id(format_name):
-    if not format_name or format_name == "All Cards":
+    if not format_name or format_name in ("General", "All Cards"):
         return "all-formats"
     return format_name.lower().replace(" / ", "-").replace(" ", "-")
 

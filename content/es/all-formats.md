@@ -54,6 +54,14 @@ Si te pica la curiosidad, te gustan estos formatos o simplemente quieres probar 
 
 **Siempre hay sitio para una partida más.**
 
+### ✉️ Contacta con nosotros
+
+¿Quieres jugar con nosotros, probar alguno de nuestros formatos, participar en la iniciativa, o simplemente hablar de Magic?
+
+Escríbenos a [thefallencommunitymtg@gmail.com](mailto:thefallencommunitymtg@gmail.com).
+
+¡Siempre estamos encantados de conocer a nuevos jugadores!
+
 ---
 
 ## 🏰 Nuestros formatos
